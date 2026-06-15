@@ -1,0 +1,88 @@
+{
+  "name": "component-previewer",
+  "version": "0.1.0",
+  "description": "Render a single React Native component instantly in its app's real provider shell, without booting the app.",
+  "license": "MIT",
+  "packageManager": "pnpm@11.5.3",
+  "author": "Edmond Ndanji <ndanjiedmond@gmail.com>",
+  "homepage": "https://github.com/2bTwist/component-previewer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/2bTwist/component-previewer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/2bTwist/component-previewer/issues"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "storybook",
+    "csf",
+    "component",
+    "preview",
+    "previewer",
+    "react-native-web",
+    "ios",
+    "devtools"
+  ],
+  "workspaces": [
+    "example"
+  ],
+  "source": "./src/index.ts",
+  "main": "./lib/module/index.js",
+  "module": "./lib/module/index.js",
+  "types": "./lib/typescript/src/index.d.ts",
+  "react-native": "./src/index.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./lib/typescript/src/index.d.ts",
+      "default": "./lib/module/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "lib"
+  ],
+  "scripts": {
+    "build": "bob build",
+    "lint": "eslint src __tests__",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepare": "bob build"
+  },
+  "react-native-builder-bob": {
+    "source": "src",
+    "output": "lib",
+    "targets": [
+      [
+        "module",
+        {
+          "esm": true
+        }
+      ],
+      [
+        "typescript",
+        {
+          "project": "tsconfig.build.json"
+        }
+      ]
+    ]
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "eslint": "^10.5.0",
+    "react": "^19.2.7",
+    "react-native": "^0.86.0",
+    "react-native-builder-bob": "^0.42.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.61.0",
+    "vitest": "^4.1.8"
+  }
+}
