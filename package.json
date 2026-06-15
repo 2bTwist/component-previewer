@@ -1,6 +1,6 @@
 {
   "name": "component-previewer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Render a single React Native component instantly in its app's real provider shell, without booting the app.",
   "license": "MIT",
   "packageManager": "pnpm@11.5.3",
@@ -72,8 +72,8 @@
     ]
   },
   "peerDependencies": {
-    "react": "*",
-    "react-native": "*"
+    "react": ">=18.0.0",
+    "react-native": ">=0.70.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.17",
