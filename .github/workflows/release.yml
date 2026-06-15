@@ -1,0 +1,38 @@
+name: Release
+
+# Publishes to npm with signed build provenance when a GitHub Release is
+# published. Auth is tokenless via npm Trusted Publishing (OIDC) — no NPM_TOKEN
+# secret is stored anywhere. Enable it once on npmjs.com (see CONTRIBUTING.md).
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # required for provenance + OIDC trusted publishing
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+
+      # Trusted publishing + provenance need a recent npm.
+      - run: npm install -g npm@latest
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+      - run: npm publish --provenance --access public

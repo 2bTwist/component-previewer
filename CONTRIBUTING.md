@@ -56,3 +56,22 @@ For a headless screenshot on a booted simulator:
 - One focused change per PR; keep the diff small.
 - Include a test for new core behavior.
 - Make sure the full quality gate passes.
+
+## Releasing
+
+Releases publish to npm with **signed build provenance**, authenticated
+tokenless via **npm Trusted Publishing (OIDC)** — there is no `NPM_TOKEN`
+secret stored anywhere.
+
+One-time setup on npmjs.com (Package → Settings → Trusted Publisher):
+
+- Provider: **GitHub Actions**
+- Organization / repository: `2bTwist/component-previewer`
+- Workflow filename: `release.yml`
+
+To cut a release:
+
+1. Bump `version` in `package.json` and commit.
+2. `gh release create vX.Y.Z --title "vX.Y.Z" --notes "…"`.
+3. The `Release` workflow runs the full gate, builds, and runs
+   `npm publish --provenance --access public`. No manual `npm publish`.
