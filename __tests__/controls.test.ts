@@ -61,4 +61,37 @@ describe('inferControls', () => {
     const controls = inferControls({ count: '42' }, { count: { control: 'number' } });
     expect(controls[0]).toEqual({ name: 'count', kind: 'number', value: 42, min: undefined, max: undefined, step: undefined });
   });
+
+  it('honors an explicit color control (value coerced to string)', () => {
+    const controls = inferControls({ bg: '#abc' }, { bg: { control: 'color' } });
+    expect(controls[0]).toEqual({ name: 'bg', kind: 'color', value: '#abc' });
+  });
+
+  it('auto-infers a hex-string value as a color control', () => {
+    expect(inferControls({ tint: '#3366ff' })[0]).toEqual({ name: 'tint', kind: 'color', value: '#3366ff' });
+    expect(inferControls({ a: '#fff' })[0]).toEqual({ name: 'a', kind: 'color', value: '#fff' });
+    expect(inferControls({ a: '#11223344' })[0]).toEqual({ name: 'a', kind: 'color', value: '#11223344' });
+  });
+
+  it('does NOT treat non-hex strings as color', () => {
+    expect(inferControls({ label: '#notacolor' })[0]).toEqual({ name: 'label', kind: 'text', value: '#notacolor' });
+    expect(inferControls({ label: 'hello' })[0]).toEqual({ name: 'label', kind: 'text', value: 'hello' });
+  });
+
+  it('honors an explicit object control for objects and arrays', () => {
+    expect(inferControls({ data: { a: 1 } }, { data: { control: 'object' } })[0]).toEqual({
+      name: 'data',
+      kind: 'object',
+      value: { a: 1 },
+    });
+    expect(inferControls({ items: [1, 2] }, { items: { control: 'object' } })[0]).toEqual({
+      name: 'items',
+      kind: 'object',
+      value: [1, 2],
+    });
+  });
+
+  it('still skips objects/arrays when no explicit control (contract preserved)', () => {
+    expect(inferControls({ meta: { a: 1 }, items: [1] })).toEqual([]);
+  });
 });

@@ -1,6 +1,6 @@
 {
   "name": "component-previewer",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Render a single React Native component instantly in its app's real provider shell, without booting the app.",
   "license": "MIT",
   "packageManager": "pnpm@11.5.3",
@@ -47,7 +47,7 @@
   ],
   "scripts": {
     "build": "bob build",
-    "lint": "eslint src __tests__",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

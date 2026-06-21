@@ -3,9 +3,14 @@ import type { Args, ArgType, ArgTypes, ControlKind } from './types';
 // A render-ready control descriptor. Pure data — the UI maps these to inputs.
 export type Control =
   | { name: string; kind: 'text'; value: string }
+  | { name: string; kind: 'color'; value: string }
   | { name: string; kind: 'boolean'; value: boolean }
   | { name: string; kind: 'number'; value: number; min?: number; max?: number; step?: number }
-  | { name: string; kind: 'select'; value: unknown; options: unknown[] };
+  | { name: string; kind: 'select'; value: unknown; options: unknown[] }
+  | { name: string; kind: 'object'; value: unknown };
+
+// A full hex color: #rgb, #rgba, #rrggbb, or #rrggbbaa.
+const HEX_COLOR = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 
 type Bounds = { min?: number; max?: number; step?: number };
 
@@ -59,16 +64,31 @@ export function inferControls(args: Args, argTypes: ArgTypes = {}): Control[] {
       controls.push({ name, kind: 'boolean', value: Boolean(value) });
       continue;
     }
+    if (kind === 'color') {
+      controls.push({ name, kind: 'color', value: toText(value) });
+      continue;
+    }
+    if (kind === 'object') {
+      // Editable as JSON; the value passes through as-is until edited.
+      controls.push({ name, kind: 'object', value });
+      continue;
+    }
     if (kind === 'text') {
       controls.push({ name, kind: 'text', value: toText(value) });
       continue;
     }
 
     // No explicit control — infer from the value type.
-    if (typeof value === 'string') controls.push({ name, kind: 'text', value });
-    else if (typeof value === 'number') controls.push({ name, kind: 'number', value });
+    if (typeof value === 'string') {
+      // A bare hex string is unambiguously a color; everything else is text.
+      controls.push(
+        HEX_COLOR.test(value)
+          ? { name, kind: 'color', value }
+          : { name, kind: 'text', value },
+      );
+    } else if (typeof value === 'number') controls.push({ name, kind: 'number', value });
     else if (typeof value === 'boolean') controls.push({ name, kind: 'boolean', value });
-    // else: skipped (function/object/array/null/undefined).
+    // else: skipped (function/object/array/null/undefined) — pass through untouched.
   }
 
   return controls;

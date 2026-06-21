@@ -43,11 +43,16 @@ export function parseCsfModule(id: string, mod: CsfModule): StoryEntry[] {
     const decorators = [...(story.decorators ?? []), ...(meta?.decorators ?? [])];
     const name = story.name ?? exportName;
 
+    // Resolution order (Storybook CSF3): the story's own render, then a
+    // meta-level default render, then the meta `component` itself.
     const render =
       story.render ??
+      meta?.render ??
       ((a: Args) => {
         if (!meta?.component) {
-          throw new Error(`Story "${exportName}" in ${id}: no render fn and meta has no component`);
+          throw new Error(
+            `Story "${exportName}" in ${id}: no story render, no meta render, and meta has no component`,
+          );
         }
         return createElement(meta.component, a);
       });

@@ -39,7 +39,13 @@ export function PreviewList({
           data={filtered}
           keyExtractor={(e) => e.id}
           renderItem={({ item }) => (
-            <Pressable style={styles.row} onPress={() => onSelect(item)}>
+            <Pressable
+              style={styles.row}
+              onPress={() => onSelect(item)}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.title} / ${item.name}`}
+              testID={`story-row-${item.id}`}
+            >
               <Text style={styles.rowTitle}>
                 {item.title} <Text style={styles.rowName}>/ {item.name}</Text>
               </Text>

@@ -11,8 +11,10 @@ const PREVIEW = process.env.EXPO_PUBLIC_PREVIEW === '1';
 const INITIAL_STORY = process.env.EXPO_PUBLIC_PREVIEW_STORY;
 
 // The real shell, the single source of truth that wraps every previewed story.
-const PreviewShell: ShellComponent = ({ children }) => (
-  <AppProviders mode="dark">{children}</AppProviders>
+// It reads the `theme` global, so the SAME shell renders light or dark from the
+// toolbar — no forked light/dark stories, no separate "lab" with its own switcher.
+const PreviewShell: ShellComponent = ({ children, globals }) => (
+  <AppProviders mode={globals?.theme === 'light' ? 'light' : 'dark'}>{children}</AppProviders>
 );
 
 export default function App() {
@@ -22,6 +24,7 @@ export default function App() {
         stories={fromRequireContext(previewCtx)}
         shell={PreviewShell}
         initialStoryId={INITIAL_STORY}
+        globalTypes={{ theme: { options: ['dark', 'light'], default: 'dark' } }}
       />
     );
   }

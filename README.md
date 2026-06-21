@@ -49,26 +49,81 @@ Peer dependencies: `react`, `react-native`.
 
 Open any story and tap **Controls** to edit its `args` on-device and re-render live (the Storybook-controls equivalent). Control kinds are inferred from the arg **values** with zero config:
 
-| value type | control          |
-| ---------- | ---------------- |
-| `string`   | text field       |
-| `number`   | numeric field    |
-| `boolean`  | switch           |
+| value type             | control                          |
+| ---------------------- | -------------------------------- |
+| `string`               | text field                       |
+| `string` like `#rrggbb`| color swatch + hex field         |
+| `number`               | numeric field                    |
+| `boolean`              | switch                           |
 
-Functions, objects, arrays, `null`/`undefined` are skipped (passed through untouched). For a dropdown, declare optional **CSF `argTypes`** on a story (also used for ranges):
+Functions, plain objects, arrays, `null`/`undefined` are skipped by inference (passed through untouched). Declare optional **CSF `argTypes`** to force a control — a dropdown, a range, an explicit color, or an editable object/array:
 
 ```tsx
 export default {
   title: 'Badge',
   component: Badge,
-  args: { tone: 'neutral' },
-  argTypes: { tone: { control: 'select', options: ['neutral', 'success', 'danger'] } },
+  args: { tone: 'neutral', accent: '#3366ff', data: { rows: 3 } },
+  argTypes: {
+    tone: { control: 'select', options: ['neutral', 'success', 'danger'] },
+    size: { control: 'range', min: 16, max: 256, step: 8 }, // clamped number field
+    accent: { control: 'color' },                            // swatch + hex (also auto-inferred for #hex values)
+    data: { control: 'object' },                             // JSON editor (objects + arrays), commits on valid JSON
+  },
 };
-// 'range' is supported too and renders as a clamped number field:
-// argTypes: { size: { control: 'range', min: 16, max: 256, step: 8 } }
 ```
 
-A **Reset** button restores the story's declared args. Edits never leak between stories.
+A **Reset** button restores the story's declared args; **Copy** logs the current args as JSON (pass `onCopyArgs` to wire a real clipboard). Edits never leak between stories.
+
+### Args persistence
+
+Edited args persist **per story id** across list ↔ stage navigation and Fast Refresh, with zero dependencies (an in-memory session store). To also survive a **cold reload**, pass a `persistence` adapter — the package never imports a storage lib itself:
+
+```tsx
+import { Previewer, type ArgsPersistence } from 'component-previewer';
+
+// any synchronous get/set/remove around AsyncStorage, MMKV, a file, etc.
+const persistence: ArgsPersistence = { get, set, remove };
+
+<Previewer stories={…} shell={Shell} persistence={persistence} />
+```
+
+## Globals — parameterize the one shell (theme, locale, …)
+
+Args are per-component props. **Globals** are toolbar-level params that vary the
+**shell** across every story — the canonical case is light/dark. Declare them on
+`<Previewer globalTypes>` and read them in your shell:
+
+```tsx
+const Shell: ShellComponent = ({ children, globals }) => (
+  <AppProviders mode={globals?.theme === 'light' ? 'light' : 'dark'}>{children}</AppProviders>
+);
+
+<Previewer
+  stories={…}
+  shell={Shell}
+  globalTypes={{ theme: { options: ['dark', 'light'], default: 'dark' } }}
+/>
+```
+
+A **Globals** section appears at the top of the Controls panel; switching `theme`
+re-renders the current story through the same shell. This is what removes the two
+classic sources of duplication:
+
+- **No forked light/dark stories.** One story, toggled — not `export const Light` +
+  `export const Dark` with a hand-written `dark` decorator.
+- **No separate "lab" component with its own switchers.** Variant axes (a card's
+  `state`, a chart's `data`) belong in `args`/`argTypes` and drive the Controls
+  panel; theme/locale belong in `globalTypes`. There's nothing left for a bespoke
+  lab harness to do.
+
+## Single source of truth (no shell drift)
+
+The differentiator is that your **real** `AppProviders` is the `shell`, so the
+preview can't drift from the app. Globals exist specifically so you never have to
+fork that shell into a lighter "preview-only" copy to vary the theme — vary it
+with a global instead. The package deliberately can't *auto-detect* a forked
+shell (it can't see your app root), so the contract is the guard: **import your
+real providers as `shell`; parameterize with `globalTypes`; never re-author.**
 
 ## Run the example
 
@@ -118,7 +173,7 @@ Build/packaging: `react-native-builder-bob` (ESM `module` + `typescript` targets
 - **Core:** CSF parsing, zero-codegen discovery (`require.context` / `import.meta.glob`), registry, real-shell compose. Pure and unit-tested.
 - **Native backend:** boot-flag entry swap + in-app picker + real-shell render + deep-link, verified on the iOS simulator (including a native `expo-blur` story).
 - **Web backend:** renders the same CSF stories via react-native-web (native-module cap documented).
-- **Live props controls:** value-inferred text/number/boolean + CSF `argTypes` select/range, on-device, live.
+- **Live props controls:** value-inferred text/number/boolean/color + CSF `argTypes` select/range/color/object, on-device, live. Edits persist per story (session + optional cold-reload adapter); Copy/Reset.
 - **Roadmap:** TS-type-driven prop controls (auto-infer from prop types), VS Code extension, more CSF decorator edge cases.
 
 ## License

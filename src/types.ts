@@ -10,7 +10,7 @@ export type Decorator = (Story: ComponentType) => ReactElement;
 
 // CSF-compatible control hints. Optional: controls default to value-inference.
 // `control` accepts the Storybook string shorthand or an object { type, ... }.
-export type ControlKind = 'text' | 'number' | 'boolean' | 'select' | 'range';
+export type ControlKind = 'text' | 'number' | 'boolean' | 'select' | 'range' | 'color' | 'object';
 
 export type ArgType = {
   control?: ControlKind | { type: ControlKind; min?: number; max?: number; step?: number };
@@ -22,6 +22,21 @@ export type ArgType = {
 
 export type ArgTypes = Record<string, ArgType>;
 
+// --- Globals: toolbar-level params that parameterize the SHELL across every
+// story (theme, locale, ...). Unlike args (per-component props), globals let the
+// one real shell vary instead of being forked into light/dark copies or a
+// lighter hand-built lab. Declared once on the host <Previewer globalTypes=…>. ---
+
+export type Globals = Record<string, unknown>;
+
+export type GlobalType = {
+  options: unknown[]; // the toolbar choices (rendered as a pill select)
+  default?: unknown; // initial value; defaults to options[0]
+  label?: string; // toolbar label; defaults to the key
+};
+
+export type GlobalTypes = Record<string, GlobalType>;
+
 // `export default` of a *.stories.tsx file.
 export type Meta = {
   title?: string;
@@ -31,6 +46,9 @@ export type Meta = {
   args?: Args;
   argTypes?: ArgTypes;
   decorators?: Decorator[];
+  // A default render shared by every story in the file (CSF3). A story's own
+  // `render` overrides it; this overrides the `component` fallback.
+  render?: (args: Args) => ReactElement;
 };
 
 // A named export of a *.stories.tsx file (CSF3 object, or a CSF2 render fn).

@@ -34,4 +34,10 @@ describe('composeStory', () => {
     expect((composeStory(e).props as { label: string }).label).toBe('declared');
     expect((composeStory(e, undefined, { label: 'live' }).props as { label: string }).label).toBe('live');
   });
+
+  it('passes globals to the shell as a prop', () => {
+    const Shell: ComponentType<{ children: ReactElement }> = ({ children }) => children;
+    const el = composeStory(entry(), Shell, undefined, { theme: 'dark' });
+    expect((el.props as { globals: { theme: string } }).globals).toEqual({ theme: 'dark' });
+  });
 });

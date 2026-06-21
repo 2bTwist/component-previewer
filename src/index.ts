@@ -5,6 +5,9 @@ export { composeStory } from './shell';
 export type { ShellComponent } from './shell';
 export { inferControls } from './controls';
 export type { Control } from './controls';
+export { initGlobals } from './globals';
+export { loadArgs, saveArgs, resetArgs } from './persistence';
+export type { ArgsPersistence } from './persistence';
 export type {
   Args,
   ArgType,
@@ -13,6 +16,9 @@ export type {
   CsfModule,
   Decorator,
   GlobModules,
+  Globals,
+  GlobalType,
+  GlobalTypes,
   Meta,
   RequireContext,
   Story,

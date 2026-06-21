@@ -42,6 +42,22 @@ describe('parseCsfModule', () => {
     expect(parseCsfModule('id', mod)[0].render({}).type).toBe('custom');
   });
 
+  it('falls back to a meta-level render when a story has none', () => {
+    const metaRender = (a: Record<string, unknown>) => createElement('div', a);
+    const mod: CsfModule = { default: { title: 'B', render: metaRender }, Default: {} };
+    const el = parseCsfModule('id', mod)[0].render({ x: 2 });
+    expect(el.type).toBe('div');
+    expect((el.props as { x: number }).x).toBe(2);
+  });
+
+  it('prefers a story render over the meta render', () => {
+    const mod: CsfModule = {
+      default: { title: 'B', render: () => createElement('div') },
+      S: { render: () => createElement('span') },
+    };
+    expect(parseCsfModule('id', mod)[0].render({}).type).toBe('span');
+  });
+
   it('supports CSF2 function stories', () => {
     const mod = { default: { title: 'B' }, S: () => createElement('fn') };
     expect(parseCsfModule('id', mod)[0].render({}).type).toBe('fn');
